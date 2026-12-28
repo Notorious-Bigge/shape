@@ -25,7 +25,7 @@ for(let x=-9;x<10;x++)g+=`<path d="M${x} -5V1M-10 ${x}H10" stroke="#ddd" stroke-
 g+='<path d="M-10 0H10M0 -5V1" stroke="#000" stroke-width=".05"/>';
 const tri=(c,f)=>`<g fill="${c}" stroke="${c}" stroke-width=".05"><path fill-opacity=".3" d="M${f(2)} -1L${f(5)} -1L${f(5)} -3Z"/><circle cx="${f(2)}" cy="-1" r=".1"/></g>`;
 function P(j){
- const [,l,t,d]=D[j]||[0,[],"① 버튼부터 눌러 보세요"],z=Date.now()+300;
+ const [,l,t,d]=D[j]||[0,[],""],z=Date.now()+300;
  k=D[j]?j:-1;
  clearInterval(r);
  n.innerHTML=D.map((e,i)=>`<button onclick="P(${i})"${i==k?' class="on"':""}>${e[0]}</button>`).join("");
