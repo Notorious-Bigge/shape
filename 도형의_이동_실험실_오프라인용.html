@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>도형의 이동</title>
+<style>
+*{box-sizing:border-box;margin:0;font:700 min(20px,4vh) Malgun Gothic,sans-serif}
+body{max-width:none;min-height:100vh;display:flex;flex-direction:column;gap:2vh;padding:2vh;background:#fff;color:#112}
+div{display:flex;flex-wrap:wrap;gap:2vh;justify-content:center}
+button,p,pre{padding:2vh;border:0;border-radius:14px;background:#eee}
+.on{background:#26d;color:#fff}
+svg{flex:1;min-height:45vh}
+p,pre{flex:1 1 300px;font-size:min(26px,5vh)}
+pre{background:#112;color:#aab;font:min(20px,4vh) Consolas,monospace}
+i{font:inherit;color:#fd6}
+</style></head><body>
+<div id="n"></div><svg id="s" viewBox="-9.3 -4.3 18.6 5.1"></svg><div><p id="p"></p><pre id="c"></pre></div>
+<script>
+// [버튼 이름, 계산 순서들(숫자는 평행이동, 0은 대칭이동), 설명, 이미 끝난 채로 보여 줄 개수]
+const D=[["① 도형 옮기기",[[3]],"꼭짓점의 좌표만 계산해서 옮긴다\nA(2, 1) → (5, 1)"],
+["② 이동 → 대칭",[[3,0]],"3만큼 평행이동, y축에 대칭이동\nA(2, 1) → (-5, 1)"],
+["③ 대칭 → 이동",[[3,0],[0,3]],"순서를 바꾸면 A(2, 1) → (1, 1)\nx좌표의 차이 6",1],
+["④ 1만큼 이동",[[1,0],[0,1]],"(-3, 1)과 (-1, 1), x좌표의 차이 2\n→ 항상 이동한 거리의 2배?"],
+["⑤ 합성함수",[[3,0],[0,3]],"g(f(x)) = -x - a, f(g(x)) = -x + a\n두 식의 차 = 2a",2],
+["⑥ 그냥 대칭",[[0]],"y축 반대편으로 가 버린다"],
+["⑦ 제자리 뒤집기",[[-3.5,0,3.5]],"가운데를 y축으로 옮기고\n→ 뒤집고 → 되돌린다"]];
+let r,k=-1,g="";
+for(let x=-9;x<10;x++)g+=`<path d="M${x} -5V1M-10 ${x}H10" stroke="#ddd" stroke-width=".05"/><text x="${x}" y=".5" style="font-size:.36px;text-anchor:middle">${x||""}</text>`;
+g+='<path d="M-10 0H10M0 -5V1" stroke="#000" stroke-width=".05"/>';
+const tri=(c,f)=>`<g fill="${c}" stroke="${c}" stroke-width=".05"><path fill-opacity=".3" d="M${f(2)} -1L${f(5)} -1L${f(5)} -3Z"/><circle cx="${f(2)}" cy="-1" r=".1"/></g>`;
+function P(j){
+ const [,l,t,d]=D[j]||[0,[],"① 버튼부터 눌러 보세요"],z=Date.now()+300;
+ k=D[j]?j:-1;
+ clearInterval(r);
+ n.innerHTML=D.map((e,i)=>`<button onclick="P(${i})"${i==k?' class="on"':""}>${e[0]}</button>`).join("");
+ p.innerText=t;
+ c.innerHTML="def move(x, a): return x + a # 평행이동\ndef flip(x): return -x # 대칭이동\n<i>"+l.map(m=>m.reduce((x,v)=>v?`move(${x}, ${v})`:`flip(${x})`,"x")).join("   ");
+ // 1.4초마다 한 단계씩 움직인다
+ r=setInterval(()=>{
+  const e=(Date.now()-z)/1400;
+  s.innerHTML=g+tri("#888",x=>x)+l.map((m,w)=>tri(m[1]===0&&!m[2]?"#d42":"#26d",x=>m.reduce((x,v,i)=>{const q=(1-Math.cos(3.1416*(w<d||Math.max(0,Math.min(1,(e-i)*1.3)))))/2;return x+(v||-2*x)*q},x))).join("")},16)}
+// 방향키나 발표 리모컨으로도 넘어간다
+onkeydown=e=>/Ri|Do/.test(e.key)?P(k+1):/Le|Up/.test(e.key)&&P(k-1);
+P(-1);
+</script></body></html>
